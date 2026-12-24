@@ -65,8 +65,8 @@ export default function PrivacyPage() {
             </h2>
             <p>
               We do not sell your personal information. Data is hosted via
-              Supabase (authentication and Postgres database) and Vercel
-              (hosting and privacy-friendly analytics).
+              Supabase (authentication and Postgres database) and Cloudflare
+              (hosting and edge delivery).
             </p>
           </section>
 

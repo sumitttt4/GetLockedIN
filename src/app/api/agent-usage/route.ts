@@ -1,7 +1,7 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
+import { sha256Hex } from "@/lib/crypto";
 import {
   getAgentMeta,
   normalizeAgentKey,
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
         ? Number(costRaw)
         : null;
 
-    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+    const tokenHash = await sha256Hex(rawToken);
     const supabase = getAnonSupabase();
 
     const { data, error } = await supabase.rpc("record_agent_usage_by_token", {

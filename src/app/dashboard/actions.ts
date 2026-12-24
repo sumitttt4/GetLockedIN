@@ -720,7 +720,9 @@ export async function connectStripe(formData: FormData) {
   }
 
   try {
-    const stripe = new Stripe(apiKey);
+    const stripe = new Stripe(apiKey, {
+      httpClient: Stripe.createFetchHttpClient(),
+    });
     await stripe.balance.retrieve();
   } catch {
     return {
@@ -784,7 +786,9 @@ export async function getStripeData(): Promise<StripeSummary | null> {
   if (!apiKey) return null;
 
   try {
-    const stripe = new Stripe(apiKey);
+    const stripe = new Stripe(apiKey, {
+      httpClient: Stripe.createFetchHttpClient(),
+    });
     const balance = await stripe.balance.retrieve();
     const available = balance.available.reduce((acc, b) => acc + b.amount, 0);
     const pending = balance.pending.reduce((acc, b) => acc + b.amount, 0);

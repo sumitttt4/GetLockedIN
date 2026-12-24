@@ -1,9 +1,9 @@
 "use server";
 
-import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { ensureUserProfile } from "@/lib/profile-server";
+import { generateSyncToken, sha256Hex } from "@/lib/crypto";
 import {
   aggregateAgentUsage,
   getAgentMeta,
@@ -15,10 +15,6 @@ import type {
   AgentUsageLog,
   AgentUsageSummary,
 } from "@/lib/types";
-
-function hashToken(raw: string): string {
-  return crypto.createHash("sha256").update(raw).digest("hex");
-}
 
 export async function getMyAgentUsage(): Promise<{
   logs: AgentUsageLog[];
@@ -226,8 +222,8 @@ export async function createAgentSyncToken(label?: string) {
   if (!user) return { error: "Please sign in first." };
   await ensureUserProfile(supabase, user);
 
-  const rawToken = `glk_${crypto.randomBytes(24).toString("hex")}`;
-  const tokenHash = hashToken(rawToken);
+  const rawToken = generateSyncToken("glk_");
+  const tokenHash = await sha256Hex(rawToken);
   const tokenPrefix = `${rawToken.slice(0, 10)}…${rawToken.slice(-4)}`;
 
   const { data, error } = await supabase

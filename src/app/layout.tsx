@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import { CookieConsent } from "@/components/CookieConsent";
 
 export const metadata: Metadata = {
@@ -39,7 +38,6 @@ export default function RootLayout({
       <body className="min-h-screen antialiased overflow-x-hidden bg-[#FAF8F4] text-[#1C1917]">
         {children}
         <CookieConsent />
-        <Analytics />
       </body>
     </html>
   );
