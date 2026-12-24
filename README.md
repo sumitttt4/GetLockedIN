@@ -1,94 +1,70 @@
-# LockedIn - Waitlist Launch
+# GetLockedIN
 
-Pre-order platform for LockedIn accountability app launching December 31st, 2025.
+A simple, free, public dream tracker where anyone can write down their dream, share where they started, post quick updates showing where they are right now, and display AI tokens burned across coding/AI agents.
 
-## 🚀 Quick Start
+## What's Included End-to-End
+
+- **Public Wall of Dreams (`/explore`)** — Browse, search, filter by category/stage/AI-fueled, and cheer on real public dreams with zero sign-in required.
+- **Shareable Public Dreamboards (`/u/[username]`)** — Clean personal link showing bio, dreams, consistency activity heatmap, AI fuel breakdown, and recent progress updates.
+- **Individual Dream Journeys (`/u/[username]/[dreamId]`)** — Full "Where it started" vs. "Where they are now" snapshot, milestones, dream-specific AI token burn, and chronological update timeline.
+- **Flexible Progress Tracking** — Track dreams by **Number** (`₹`, `$`, `km`, `books`, `users`, etc.), **Milestones** (step-by-step checklist), or **Progress %** slider.
+- **10-Second Progress Check-Ins** — Update current progress, attach optional proof links, celebrate reaching 100% with confetti, and light up your consistency streak automatically.
+- **AI Agents & Tokens Burned** — Track tokens burned across Claude / Claude Code, Gemini, ChatGPT / Codex, OpenCode, Cursor, Antigravity, Windsurf, Copilot, DeepSeek, or custom agents (profile-wide and per-dream), manually with `1.5M` / `450K` shorthand or automatically via `POST /api/agent-usage` using a personal SHA-256 hashed CLI sync key.
+- **Frictionless Free Auth** — Supabase Email + Password, Magic Link, and Google/GitHub OAuth (100% free, no paywall).
+- **Optional Stripe Revenue Sync** — Founders can connect a read-only Stripe Restricted Key (`rk_live_...`) in Settings to sync live balance into a revenue dream.
+
+## Quick Start (Local)
 
 ```bash
 npm install
+cp .env.example .env.local
+# Fill in your Supabase credentials in .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open `http://localhost:3000`.
 
-## 📋 Current Status
+## Database Setup (Supabase)
 
-**Waitlist Mode Active** - Users can join waitlist and view pricing ($5 early bird / $9 regular)
+- **Fresh Supabase project**: Run [`src/lib/schema.sql`](./src/lib/schema.sql) in your Supabase SQL Editor.
+- **Upgrading an existing GetLockedIN database**: Run [`src/lib/migration.sql`](./src/lib/migration.sql) in your Supabase SQL Editor (safe and idempotent — preserves existing profiles and goals).
 
-### Completed Features
-- ✅ Landing page with countdown to Dec 31st
-- ✅ Waitlist signup page (`/waitlist`)
-- ✅ Pricing/checkout page (`/checkout`) 
-- ✅ Email collection flow
-- ✅ Smooth animations (Framer Motion)
-- ✅ Dark mode design
-- ✅ Mobile responsive
+### Auth Configuration in Supabase
+In your Supabase Dashboard → **Authentication → URL Configuration**:
+- Set **Site URL** to your live Cloudflare domain (e.g., `https://getlockedin.live`).
+- Add redirect URLs:
+  - `http://localhost:3000/auth/callback`
+  - `https://getlockedin.live/auth/callback`
+- Optionally enable **Google** and **GitHub** providers under **Authentication → Providers**.
 
-### Coming After Deployment
-- ⏳ DoDo Payments integration
-- ⏳ Resend email automation
-- ⏳ Early bird counter (database)
-- ⏳ Success page with confirmation email
+## Deploying to Cloudflare Workers (OpenNext)
 
-## 🔑 Environment Variables
+This project is configured for **Cloudflare Workers** using [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) (`wrangler.jsonc` + `open-next.config.ts`).
 
-Create `.env.local` file:
+### Option A: Automatic Deploys via Cloudflare Dashboard (GitHub)
+1. Go to **Cloudflare Dashboard → Compute (Workers) → Workers & Pages → Create → Import a repository** and select `sumitttt4/GetLockedIN`.
+2. Configure Build settings:
+   - **Build command:** `npx opennextjs-cloudflare build`
+   - **Deploy command:** `npx opennextjs-cloudflare deploy`
+3. Add Environment Variables under **BOTH Build Variables AND Worker Variables & Secrets**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_APP_URL` (e.g., `https://getlockedin.live`)
+4. Attach your custom domain (`getlockedin.live`) under **Worker → Settings → Domains & Routes**.
 
-```env
-# Resend API (Already provided)
-RESEND_API_KEY=re_3e18eeWn_35eiCbSrsMByfpeD2NYPDQip
-
-# DoDo Payments (Add after deployment)
-DODO_API_KEY=your_key_here
-DODO_SECRET_KEY=your_secret_here
-DODO_WEBHOOK_SECRET=your_webhook_secret_here
-
-# App URL
-NEXT_PUBLIC_APP_URL=https://your-domain.com
+### Option B: Deploy from CLI
+```bash
+npx wrangler login
+npm run preview   # Test locally inside Cloudflare workerd runtime
+npm run deploy    # Build with OpenNext and deploy to Cloudflare Workers
 ```
 
-## 📁 Key Files
+## Environment Variables
 
-- `/src/app/waitlist/page.tsx` - Email collection
-- `/src/app/checkout/page.tsx` - Pricing selection
-- `/src/components/LandingPage.tsx` - Main landing page
-- `/src/components/landing/CountdownTimer.tsx` - Dec 31st countdown
+See [`.env.example`](./.env.example):
 
-## 🚢 Deployment (Vercel)
-
-1. Push to GitHub
-2. Connect to Vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy!
-
-### Post-Deployment Steps
-1. Get DoDo Payments API credentials
-2. Add DoDo credentials to Vercel env vars
-3. Create payment integration API routes:
-   - `/app/api/create-payment/route.ts`
-   - `/app/api/webhook/dodo/route.ts`
-4. Setup Resend email templates
-5. Test payment flow
-6. Update early bird counter logic
-
-## 🎯 Launch Plan
-
-- **Dec 26-30:** Deploy waitlist, collect pre-orders
-- **Dec 31:** Launch full app (enable dashboard features)
-- **Jan 1+:** Send access emails to all waitlist users
-
-## 📊 Pricing
-
-- Early Bird: $5 (first 100 spots)
-- Regular: $9 
-- Lifetime access, no subscriptions
-
-## 🔒 Disabled Features (Until Launch)
-
-- Dashboard (`/dashboard`) - Redirects to home
-- Login page - Shows waitlist message
-- All backend features preserved in code, just commented out
-
-## 📧 Contact
-
-Questions? Add your contact info here.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_APP_URL=https://getlockedin.live
+```
