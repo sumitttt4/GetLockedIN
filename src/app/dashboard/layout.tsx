@@ -1,50 +1,52 @@
 import { createClient } from "@/utils/supabase/server";
 import { DashboardLayoutClient } from "./layout.client";
 import { redirect } from "next/navigation";
+import { ensureUserProfile } from "@/lib/profile-server";
 
 export default async function DashboardLayout({
-    children,
+  children,
 }: {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }) {
-    const supabase = await createClient();
-    const { data: { user }, error } = await supabase.auth.getUser();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-    // DEV MODE: Bypass for UI development (REMOVE BEFORE PRODUCTION)
-    const DEV_BYPASS = process.env.NODE_ENV === 'development' && process.env.BYPASS_AUTH === 'true';
+  const DEV_BYPASS =
+    process.env.NODE_ENV === "development" &&
+    process.env.BYPASS_AUTH === "true";
 
-    // Provide defaults if user not found (though middleware should catch this)
-    if (!user && !DEV_BYPASS) {
-        redirect('/login');
-    }
+  if (!user && !DEV_BYPASS) {
+    redirect("/login");
+  }
 
-    const userData = DEV_BYPASS ? {
-        email: 'dev@example.com',
-        id: 'dev-user-id'
-    } : {
-        email: user?.email || '',
-        id: user?.id || ''
-    };
+  let profile = null;
+  if (user) {
+    profile = await ensureUserProfile(supabase, user);
+  }
 
-    const isAdmin = user?.email?.toLowerCase() === 'sumitsharma9128@gmail.com';
+  const userData = DEV_BYPASS
+    ? {
+        id: "dev-user-id",
+        email: "dev@example.com",
+        username: "demo",
+        display_name: "Demo Dreamer",
+        avatar_url: null,
+      }
+    : {
+        id: user?.id || "",
+        email: user?.email || "",
+        username: profile?.username || user?.email?.split("@")[0] || "dreamer",
+        display_name:
+          profile?.display_name ||
+          profile?.username ||
+          user?.email?.split("@")[0] ||
+          "Dreamer",
+        avatar_url: profile?.avatar_url || null,
+      };
 
-    if (user && !isAdmin && !DEV_BYPASS) {
-        // Enforce Payment Gate
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('has_paid')
-            .eq('id', user.id)
-            .single();
-
-        // Only redirect if we explicitly know they haven't paid (or if query fails but they aren't admin)
-        if (profile && !profile.has_paid) {
-            redirect('/checkout');
-        }
-    }
-
-    return (
-        <DashboardLayoutClient user={userData}>
-            {children}
-        </DashboardLayoutClient>
-    );
+  return (
+    <DashboardLayoutClient user={userData}>{children}</DashboardLayoutClient>
+  );
 }
